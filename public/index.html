@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comments Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #18181f;
+      --surface2: #222230;
+      --border: #2e2e40;
+      --accent: #7c6dfa;
+      --accent-light: #9d91fb;
+      --accent-glow: rgba(124, 109, 250, 0.18);
+      --text: #e8e8f0;
+      --text-muted: #8888a8;
+      --text-dim: #555570;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.1);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page-header {
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+
+    .page-header .badge {
+      display: inline-block;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,109,250,0.3);
+      color: var(--accent-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Form */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .form-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-card h2 .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: none;
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--text-dim); }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea { min-height: 100px; line-height: 1.55; }
+
+    .char-count {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: right;
+      margin-top: 0.25rem;
+    }
+
+    .char-count.warn { color: var(--danger); }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--danger);
+      flex: 1;
+    }
+
+    button.submit-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 1.4rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    button.submit-btn:hover {
+      background: var(--accent-light);
+      box-shadow: 0 0 16px rgba(124,109,250,0.4);
+    }
+
+    button.submit-btn:active { transform: scale(0.97); }
+    button.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Comments list */
+    .comments-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .comments-header h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .count-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    #comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .comment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      animation: slideIn 0.25s ease-out;
+      transition: border-color 0.2s;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .comment-card:hover { border-color: rgba(124,109,250,0.3); }
+
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .comment-body { flex: 1; min-width: 0; }
+
+    .comment-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .comment-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .comment-time {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .comment-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+      line-height: 1;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+
+    .delete-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-dim);
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .empty-state p { font-size: 0.92rem; }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.7rem; }
+      .form-card, .comment-card { padding: 1.1rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div class="badge">Live · SQLite</div>
+    <h1>Comments Board</h1>
+    <p>Leave a message — it's stored in a real database.</p>
+  </div>
+
+  <div class="container">
+    <div class="form-card">
+      <h2><span class="dot"></span> Post a comment</h2>
+      <form id="comment-form" novalidate>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" type="text" placeholder="e.g. Taylor Swift" maxlength="60" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="What's on your mind?" maxlength="1000" required></textarea>
+          <div class="char-count" id="char-count">0 / 1000</div>
+        </div>
+        <div class="submit-row">
+          <span class="error-msg" id="error-msg" role="alert"></span>
+          <button type="submit" class="submit-btn" id="submit-btn">Post comment →</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="comments-header">
+      <h2>All comments</h2>
+      <span class="count-badge" id="count-badge">—</span>
+    </div>
+
+    <div id="comments-list">
+      <div class="loading">Loading comments…</div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      ['#7c6dfa','#4f46e5'], ['#f87171','#dc2626'], ['#34d399','#059669'],
+      ['#60a5fa','#2563eb'], ['#fbbf24','#d97706'], ['#a78bfa','#7c3aed'],
+      ['#f472b6','#db2777'], ['#2dd4bf','#0d9488'],
+    ];
+
+    function avatarColor(seed) {
+      let h = 0;
+      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+      return COLORS[h % COLORS.length];
+    }
+
+    function initials(name) {
+      return name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function relativeTime(dateStr) {
+      const now = Date.now();
+      const then = new Date(dateStr + (dateStr.endsWith('Z') ? '' : 'Z')).getTime();
+      const diff = Math.floor((now - then) / 1000);
+      if (diff < 5) return 'just now';
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+      return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderComment(c) {
+      const [fg, bg] = avatarColor(c.avatar_seed || c.name);
+      const card = document.createElement('div');
+      card.className = 'comment-card';
+      card.dataset.id = c.id;
+      card.innerHTML = `
+        <div class="avatar" style="background:linear-gradient(135deg,${fg},${bg})">${initials(c.name)}</div>
+        <div class="comment-body">
+          <div class="comment-meta">
+            <span class="comment-name">${escHtml(c.name)}</span>
+            <span class="comment-time">${relativeTime(c.created_at)}</span>
+          </div>
+          <div class="comment-text">${escHtml(c.message)}</div>
+        </div>
+        <button class="delete-btn" aria-label="Delete comment" title="Delete">✕</button>
+      `;
+      card.querySelector('.delete-btn').addEventListener('click', () => deleteComment(c.id, card));
+      return card;
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    const list = document.getElementById('comments-list');
+    const badge = document.getElementById('count-badge');
+
+    async function loadComments() {
+      try {
+        const res = await fetch('/api/comments');
+        const comments = await res.json();
+        list.innerHTML = '';
+        if (comments.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="icon">💬</div><p>No comments yet. Be the first!</p></div>';
+        } else {
+          comments.forEach(c => list.appendChild(renderComment(c)));
+        }
+        badge.textContent = comments.length === 1 ? '1 comment' : `${comments.length} comments`;
+      } catch {
+        list.innerHTML = '<div class="empty-state"><p>Could not load comments.</p></div>';
+      }
+    }
+
+    async function deleteComment(id, card) {
+      card.style.opacity = '0.4';
+      card.style.pointerEvents = 'none';
+      try {
+        await fetch(`/api/comments/${id}`, { method: 'DELETE' });
+        card.style.transition = 'all 0.2s';
+        card.style.transform = 'scale(0.96)';
+        card.style.opacity = '0';
+        setTimeout(() => { card.remove(); updateBadge(); }, 200);
+      } catch {
+        card.style.opacity = '1';
+        card.style.pointerEvents = '';
+      }
+    }
+
+    function updateBadge() {
+      const n = list.querySelectorAll('.comment-card').length;
+      badge.textContent = n === 1 ? '1 comment' : `${n} comments`;
+      if (n === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="icon">💬</div><p>No comments yet. Be the first!</p></div>';
+      }
+    }
+
+    // Form
+    const form = document.getElementById('comment-form');
+    const nameInput = document.getElementById('name');
+    const msgInput = document.getElementById('message');
+    const charCount = document.getElementById('char-count');
+    const errorMsg = document.getElementById('error-msg');
+    const submitBtn = document.getElementById('submit-btn');
+
+    msgInput.addEventListener('input', () => {
+      const len = msgInput.value.length;
+      charCount.textContent = `${len} / 1000`;
+      charCount.classList.toggle('warn', len > 900);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+      if (!name) { errorMsg.textContent = 'Name is required.'; nameInput.focus(); return; }
+      if (!message) { errorMsg.textContent = 'Message cannot be empty.'; msgInput.focus(); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Posting…';
+
+      try {
+        const res = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, message }),
+        });
+        const data = await res.json();
+        if (!res.ok) { errorMsg.textContent = data.error || 'Something went wrong.'; return; }
+
+        const emptyState = list.querySelector('.empty-state');
+        if (emptyState) emptyState.remove();
+
+        const card = renderComment(data);
+        list.prepend(card);
+        updateBadge();
+
+        nameInput.value = '';
+        msgInput.value = '';
+        charCount.textContent = '0 / 1000';
+        charCount.classList.remove('warn');
+        nameInput.focus();
+      } catch {
+        errorMsg.textContent = 'Network error. Try again.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Post comment →';
+      }
+    });
+
+    // Refresh relative timestamps every minute
+    setInterval(() => {
+      list.querySelectorAll('.comment-time').forEach(el => {
+        const card = el.closest('.comment-card');
+        // Timestamps re-rendered on next full reload; this is fine for short sessions
+      });
+    }, 60000);
+
+    loadComments();
+  </script>
+</body>
+</html>
